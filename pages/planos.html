@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escolha seu Plano — ENEM Prep</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/modules.css" />
+  <link rel="stylesheet" href="../css/refinements.css" />
+</head>
+<body>
+
+<div class="plans-page">
+
+  <div class="plans-header">
+    <h1>Escolha seu plano</h1>
+    <p>Comece gratuitamente ou desbloqueie todos os recursos com o plano Premium.</p>
+  </div>
+
+  <div class="plans-grid">
+
+    <!-- ===== Plano Free ===== -->
+    <div class="plan-card">
+      <div class="plan-name">Plano Free</div>
+      <div class="plan-price">R$ 0<span>/mes</span></div>
+      <p class="plan-desc">Ideal para comecar a estudar sem compromisso.</p>
+
+      <ul class="plan-features">
+        <li>
+          <span class="feat-check">&#10003;</span>
+          5 questoes por dia
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          1 correcao de redacao por semana
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Gabaritos comentados
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Questoes de todas as areas
+        </li>
+        <li class="disabled">
+          <span class="feat-x">&#10007;</span>
+          Dashboard de desempenho
+        </li>
+        <li class="disabled">
+          <span class="feat-x">&#10007;</span>
+          Questoes ilimitadas
+        </li>
+        <li class="disabled">
+          <span class="feat-x">&#10007;</span>
+          Correcoes ilimitadas de redacao
+        </li>
+      </ul>
+
+      <button class="btn btn-outline btn-block" id="btnFree">Continuar com Free</button>
+    </div>
+
+    <!-- ===== Plano Premium ===== -->
+    <div class="plan-card featured">
+      <div class="plan-card-badge">Mais popular</div>
+      <div class="plan-name">Plano Premium</div>
+      <div class="plan-price">R$ 29<span>/mes</span></div>
+      <p class="plan-desc">Acesso completo a todos os recursos da plataforma.</p>
+
+      <ul class="plan-features">
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Questoes ilimitadas por dia
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Correcoes de redacao ilimitadas
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Gabaritos comentados
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Questoes de todas as areas
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Dashboard de desempenho completo
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Historico de atividades
+        </li>
+        <li>
+          <span class="feat-check">&#10003;</span>
+          Estatisticas por area do conhecimento
+        </li>
+      </ul>
+
+      <button class="btn btn-primary btn-block" id="btnPremium">Assinar Premium</button>
+    </div>
+
+  </div>
+
+  <p class="text-muted text-small text-center mt-3">
+    Voce pode alterar seu plano a qualquer momento nas configuracoes da conta.
+  </p>
+
+</div>
+
+<!-- Modal de confirmação Premium (simulação) -->
+<div class="modal-overlay" id="modalPremium">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title">Assinar Plano Premium</h3>
+      <button class="modal-close" data-modal-close>&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p>Esta e uma simulacao de pagamento para fins de demonstracao.</p>
+      <p>Ao confirmar, seu plano sera atualizado para <strong>Premium</strong> e voce tera acesso a todos os recursos da plataforma.</p>
+      <div class="alert alert-info mt-2">
+        Em um ambiente real, aqui seria integrado um gateway de pagamento (ex: Stripe, PagSeguro).
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarPremium">Confirmar assinatura</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const { Auth, UI, PLAN_FREE, PLAN_PREMIUM } = window.ENEM;
+  Auth.requireAuth();
+
+  const user = Auth.getCurrentUser();
+
+  /* Se ja tem plano definido, ir direto ao dashboard/questoes */
+  if (user.plano === PLAN_PREMIUM) {
+    window.location.href = 'dashboard.html';
+  }
+
+  document.getElementById('btnFree').addEventListener('click', () => {
+    Auth.updatePlan(PLAN_FREE);
+    window.location.href = 'questoes.html';
+  });
+
+  document.getElementById('btnPremium').addEventListener('click', () => {
+    UI.showModal('modalPremium');
+  });
+
+  document.getElementById('btnConfirmarPremium').addEventListener('click', () => {
+    Auth.updatePlan(PLAN_PREMIUM);
+    UI.hideModal('modalPremium');
+    window.location.href = 'dashboard.html';
+  });
+}); // fim DOMContentLoaded
+</script>
+</body>
+</html>

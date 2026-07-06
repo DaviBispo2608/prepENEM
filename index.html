@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENEM Prep — Plataforma de Estudos</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/refinements.css" />
+</head>
+<body>
+
+<div class="auth-page">
+
+  <!-- ===== Painel esquerdo (hero) ===== -->
+  <aside class="auth-hero">
+    <div class="auth-hero-logo">
+      <div class="logo-mark">EP</div>
+      <div>
+        <div class="logo-name">ENEM Prep</div>
+        <div class="logo-sub">Plataforma de Estudos</div>
+      </div>
+    </div>
+
+    <h1 class="auth-hero-title">Prepare-se para o ENEM com eficiência</h1>
+    <p class="auth-hero-subtitle">
+      Resolva questoes comentadas, corrija sua redacao com base nas competencias do ENEM e acompanhe seu desempenho em tempo real.
+    </p>
+
+    <ul class="auth-hero-features">
+      <li><span class="feat-dot"></span> Banco de questoes por area do conhecimento</li>
+      <li><span class="feat-dot"></span> Corretor de redacao com notas por competencia</li>
+      <li><span class="feat-dot"></span> Dashboard de desempenho detalhado</li>
+      <li><span class="feat-dot"></span> Gabaritos comentados para cada questao</li>
+      <li><span class="feat-dot"></span> Plano gratuito disponivel sem cartao</li>
+    </ul>
+  </aside>
+
+  <!-- ===== Painel direito (formulário) ===== -->
+  <main class="auth-form-panel">
+    <div class="auth-form-box">
+
+      <div class="auth-form-header">
+        <h2 id="formTitle">Bem-vindo de volta</h2>
+        <p id="formSubtitle">Acesse sua conta para continuar estudando.</p>
+      </div>
+
+      <!-- Abas -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tabLogin" onclick="showTab('login')">Entrar</button>
+        <button class="auth-tab-btn" id="tabCadastro" onclick="showTab('cadastro')">Criar conta</button>
+      </div>
+
+      <!-- ===== Formulário de Login ===== -->
+      <form id="formLogin" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="email" />
+          <span class="form-error" id="loginEmailErr">Informe um e-mail valido.</span>
+        </div>
+        <div class="form-group">
+          <label for="loginSenha">Senha</label>
+          <input type="password" id="loginSenha" placeholder="Sua senha" autocomplete="current-password" />
+          <span class="form-error" id="loginSenhaErr">A senha deve ter pelo menos 6 caracteres.</span>
+        </div>
+        <div class="form-group">
+          <span class="form-error visible" id="loginGlobalErr" style="display:none"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Entrar na plataforma</button>
+        <p class="auth-footer-note mt-2">
+          Nao tem conta? <a href="#" onclick="showTab('cadastro'); return false;">Cadastre-se gratuitamente</a>
+        </p>
+      </form>
+
+      <!-- ===== Formulário de Cadastro ===== -->
+      <form id="formCadastro" novalidate style="display:none">
+        <div class="form-group">
+          <label for="cadNome">Nome completo</label>
+          <input type="text" id="cadNome" placeholder="Seu nome completo" autocomplete="name" />
+          <span class="form-error" id="cadNomeErr">Informe seu nome completo.</span>
+        </div>
+        <div class="form-group">
+          <label for="cadEmail">E-mail</label>
+          <input type="email" id="cadEmail" placeholder="seu@email.com" autocomplete="email" />
+          <span class="form-error" id="cadEmailErr">Informe um e-mail valido.</span>
+        </div>
+        <div class="form-group">
+          <label for="cadSenha">Senha</label>
+          <input type="password" id="cadSenha" placeholder="Minimo 6 caracteres" autocomplete="new-password" />
+          <span class="form-error" id="cadSenhaErr">A senha deve ter pelo menos 6 caracteres.</span>
+        </div>
+        <div class="form-group">
+          <label for="cadSenhaConf">Confirmar senha</label>
+          <input type="password" id="cadSenhaConf" placeholder="Repita a senha" autocomplete="new-password" />
+          <span class="form-error" id="cadSenhaConfErr">As senhas nao coincidem.</span>
+        </div>
+        <div class="form-group">
+          <span class="form-error" id="cadGlobalErr" style="display:none"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Criar conta gratuita</button>
+        <p class="auth-footer-note mt-2">
+          Ja tem conta? <a href="#" onclick="showTab('login'); return false;">Entrar</a>
+        </p>
+      </form>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  /* Redirecionar se ja logado */
+  (function() {
+    if (window.ENEM && window.ENEM.Auth.getCurrentUser()) {
+      window.location.href = 'pages/planos.html';
+    }
+  })();
+
+  /* ---- Alternancia de abas ---- */
+  function showTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('tabLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabCadastro').classList.toggle('active', !isLogin);
+    document.getElementById('formLogin').style.display    = isLogin ? '' : 'none';
+    document.getElementById('formCadastro').style.display = isLogin ? 'none' : '';
+    document.getElementById('formTitle').textContent    = isLogin ? 'Bem-vindo de volta' : 'Crie sua conta';
+    document.getElementById('formSubtitle').textContent = isLogin
+      ? 'Acesse sua conta para continuar estudando.'
+      : 'Cadastro gratuito. Sem cartao de credito.';
+    clearErrors();
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.form-error').forEach(el => {
+      el.classList.remove('visible');
+      el.style.display = 'none';
+    });
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('visible');
+    el.style.display = 'block';
+  }
+
+  /* ---- Login ---- */
+  document.getElementById('formLogin').addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+    let ok = true;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('loginEmailErr', 'Informe um e-mail valido.'); ok = false;
+    }
+    if (!senha || senha.length < 6) {
+      showError('loginSenhaErr', 'A senha deve ter pelo menos 6 caracteres.'); ok = false;
+    }
+    if (!ok) return;
+
+    const result = window.ENEM.Auth.login(email, senha);
+    if (!result.ok) {
+      showError('loginGlobalErr', result.msg);
+    } else {
+      window.location.href = 'pages/planos.html';
+    }
+  });
+
+  /* ---- Cadastro ---- */
+  document.getElementById('formCadastro').addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+    const nome      = document.getElementById('cadNome').value.trim();
+    const email     = document.getElementById('cadEmail').value.trim();
+    const senha     = document.getElementById('cadSenha').value;
+    const senhaConf = document.getElementById('cadSenhaConf').value;
+    let ok = true;
+
+    if (!nome || nome.length < 3) {
+      showError('cadNomeErr', 'Informe seu nome completo.'); ok = false;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('cadEmailErr', 'Informe um e-mail valido.'); ok = false;
+    }
+    if (!senha || senha.length < 6) {
+      showError('cadSenhaErr', 'A senha deve ter pelo menos 6 caracteres.'); ok = false;
+    }
+    if (senha !== senhaConf) {
+      showError('cadSenhaConfErr', 'As senhas nao coincidem.'); ok = false;
+    }
+    if (!ok) return;
+
+    const result = window.ENEM.Auth.register(nome, email, senha);
+    if (!result.ok) {
+      showError('cadGlobalErr', result.msg);
+    } else {
+      window.location.href = 'pages/planos.html';
+    }
+  });
+</script>
+</body>
+</html>

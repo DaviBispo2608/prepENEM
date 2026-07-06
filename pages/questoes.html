@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questoes — ENEM Prep</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/modules.css" />
+  <link rel="stylesheet" href="../css/refinements.css" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ===== Topbar ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="questoes.html" class="topbar-logo">
+        <div class="logo-mark">EP</div>
+        <span class="logo-text">ENEM Prep</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <span class="user-name" id="userName">Carregando...</span>
+          <span class="user-plan" id="userPlan">—</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
+    </div>
+  </header>
+
+  <!-- ===== Sidebar ===== -->
+  <nav class="sidebar" id="sidebar">
+    <span class="sidebar-section-label">Menu principal</span>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="questoes.html" data-page="questoes">
+          <span class="nav-icon"></span> Questoes
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="redacao.html" data-page="redacao">
+          <span class="nav-icon"></span> Redacao
+        </a>
+      </li>
+      <li class="sidebar-nav-item" data-requires="premium">
+        <a href="dashboard.html" data-page="dashboard">
+          <span class="nav-icon"></span> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <hr class="sidebar-divider" />
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="planos.html" data-page="planos">
+          <span class="nav-icon"></span> Planos
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-upgrade" id="sidebarUpgrade">
+      <h4>Desbloqueie tudo</h4>
+      <p>Questoes ilimitadas, dashboard e correcoes sem limite.</p>
+      <a href="planos.html" class="btn">Ver planos</a>
+    </div>
+  </nav>
+
+  <!-- ===== Conteúdo principal ===== -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Banco de Questoes</h1>
+      <p>Resolva questoes comentadas de todas as areas do ENEM.</p>
+    </div>
+
+    <div class="quiz-container">
+
+      <!-- Barra de limite -->
+      <div class="quiz-limit-bar" id="limitBar">
+        <span class="limit-label" id="limitLabel">Questoes respondidas hoje:</span>
+        <span class="limit-count" id="limitCount">0 / 5</span>
+      </div>
+
+      <!-- Filtros -->
+      <div class="quiz-filter-bar">
+        <select id="filtroArea" onchange="filtrarQuestoes()">
+          <option value="">Todas as areas</option>
+          <option value="Linguagens">Linguagens e Codigos</option>
+          <option value="Matematica">Matematica</option>
+          <option value="Ciencias">Ciencias da Natureza</option>
+          <option value="Humanas">Ciencias Humanas</option>
+        </select>
+        <select id="filtroDisciplina" onchange="filtrarQuestoes()">
+          <option value="">Todas as disciplinas</option>
+        </select>
+      </div>
+
+      <!-- Questão atual -->
+      <div id="quizArea"></div>
+
+      <!-- Navegação entre questões -->
+      <div class="quiz-actions" id="quizActions" style="display:none">
+        <button class="btn btn-ghost" id="btnAnterior" onclick="navegarQuestao(-1)">Anterior</button>
+        <span class="text-muted text-small" id="navInfo"></span>
+        <button class="btn btn-primary" id="btnProxima" onclick="navegarQuestao(1)">Proxima questao</button>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal: limite atingido -->
+<div class="modal-overlay" id="modalLimite">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title">Limite diario atingido</h3>
+      <button class="modal-close" data-modal-close>&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p>Voce atingiu o limite de <strong>5 questoes por dia</strong> do plano Free.</p>
+      <p>Assine o plano Premium para ter acesso ilimitado ao banco de questoes.</p>
+      <div class="alert alert-warning mt-2">
+        Seu limite sera renovado amanha. Volte para continuar estudando!
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>Fechar</button>
+      <a href="planos.html" class="btn btn-primary">Ver plano Premium</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const { Auth, Limites, Stats, UI, QUESTOES, LIMITS, PLAN_FREE, PLAN_PREMIUM } = window.ENEM;
+  Auth.requireAuth();
+  UI.renderUserInfo();
+  UI.setActiveNav('questoes');
+
+  const user = Auth.getCurrentUser();
+  let questoesFiltradas = [...QUESTOES];
+  let indiceAtual       = 0;
+  let respondidas       = {};   /* id -> { selecionada, correta } */
+
+  /* ---- Atualizar barra de limite ---- */
+  function atualizarLimitBar() {
+    const plano  = user.plano;
+    const limite = LIMITS[plano].questoesPorDia;
+    const usadas = Limites.getQuestoes();
+    const bar    = document.getElementById('limitBar');
+    const count  = document.getElementById('limitCount');
+    const label  = document.getElementById('limitLabel');
+
+    if (limite === Infinity) {
+      bar.style.display = 'none';
+    } else {
+      bar.style.display = '';
+      label.textContent = 'Questoes respondidas hoje:';
+      count.textContent = `${usadas} / ${limite}`;
+      if (usadas >= limite) count.style.color = 'var(--color-danger)';
+    }
+  }
+
+  /* ---- Popular filtro de disciplina ---- */
+  function popularDisciplinas() {
+    const area = document.getElementById('filtroArea').value;
+    const sel  = document.getElementById('filtroDisciplina');
+    const disciplinas = [...new Set(
+      QUESTOES
+        .filter(q => !area || q.area === area)
+        .map(q => q.disciplina)
+    )].sort();
+    sel.innerHTML = '<option value="">Todas as disciplinas</option>';
+    disciplinas.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ---- Filtrar questões ---- */
+  function filtrarQuestoes() {
+    const area = document.getElementById('filtroArea').value;
+    const disc = document.getElementById('filtroDisciplina').value;
+    popularDisciplinas();
+    questoesFiltradas = QUESTOES.filter(q =>
+      (!area || q.area === area) &&
+      (!disc || q.disciplina === disc)
+    );
+    indiceAtual = 0;
+    respondidas = {};
+    renderQuestao();
+  }
+
+  /* ---- Renderizar questão ---- */
+  function renderQuestao() {
+    const area = document.getElementById('quizArea');
+    const actions = document.getElementById('quizActions');
+
+    if (!questoesFiltradas.length) {
+      area.innerHTML = '<div class="alert alert-info">Nenhuma questao encontrada para os filtros selecionados.</div>';
+      actions.style.display = 'none';
+      return;
+    }
+
+    const q       = questoesFiltradas[indiceAtual];
+    const jaResp  = respondidas[q.id];
+    const letras  = ['A', 'B', 'C', 'D', 'E'];
+
+    let opcoesHTML = q.alternativas.map((alt, i) => {
+      let cls = 'quiz-option';
+      if (jaResp) {
+        cls += ' disabled';
+        if (i === q.gabarito)           cls += ' correct';
+        else if (i === jaResp.selecionada) cls += ' wrong';
+      }
+      return `
+        <li class="${cls}" onclick="responder(${q.id}, ${i})" data-idx="${i}">
+          <span class="quiz-option-letter">${letras[i]}</span>
+          <span>${alt}</span>
+        </li>`;
+    }).join('');
+
+    let feedbackHTML = '';
+    if (jaResp) {
+      const acertou = jaResp.selecionada === q.gabarito;
+      feedbackHTML = `
+        <div class="quiz-feedback ${acertou ? 'correct-fb' : 'wrong-fb'} visible">
+          <strong>${acertou ? 'Resposta correta!' : 'Resposta incorreta.'}</strong>
+          ${!acertou ? `<br>A alternativa correta era <strong>${letras[q.gabarito]}</strong>.<br>` : '<br>'}
+          <span>${q.explicacao}</span>
+        </div>`;
+    }
+
+    area.innerHTML = `
+      <div class="quiz-meta-bar">
+        <span class="quiz-subject-tag">${q.disciplina} &mdash; ${q.area}</span>
+        <span class="quiz-counter">Questao ${indiceAtual + 1} de ${questoesFiltradas.length} &bull; ENEM ${q.ano}</span>
+      </div>
+      <div class="quiz-card">
+        <p class="quiz-question-text">${q.enunciado}</p>
+        <ul class="quiz-options">${opcoesHTML}</ul>
+        ${feedbackHTML}
+      </div>`;
+
+    /* Navegação */
+    actions.style.display = '';
+    document.getElementById('btnAnterior').disabled = indiceAtual === 0;
+    document.getElementById('btnProxima').disabled  = indiceAtual === questoesFiltradas.length - 1;
+    document.getElementById('navInfo').textContent  = `${indiceAtual + 1} / ${questoesFiltradas.length}`;
+    atualizarLimitBar();
+  }
+
+  /* ---- Responder questão ---- */
+  function responder(id, idx) {
+    if (respondidas[id]) return; /* ja respondida */
+
+    /* Verificar limite */
+    if (!Limites.podeResponderQuestao()) {
+      UI.showModal('modalLimite');
+      return;
+    }
+
+    const q      = QUESTOES.find(q => q.id === id);
+    const acertou = idx === q.gabarito;
+    respondidas[id] = { selecionada: idx, correta: acertou };
+    Limites.addQuestao();
+    Stats.registrarQuestao(q.area, acertou);
+    renderQuestao();
+  }
+
+  /* ---- Navegar entre questões ---- */
+  function navegarQuestao(dir) {
+    const novo = indiceAtual + dir;
+    if (novo < 0 || novo >= questoesFiltradas.length) return;
+    indiceAtual = novo;
+    renderQuestao();
+  }
+
+  /* ---- Init ---- */
+  popularDisciplinas();
+  renderQuestao();
+
+  /* Expor funções para uso nos atributos onclick do HTML */
+  window.filtrarQuestoes  = filtrarQuestoes;
+  window.responder        = responder;
+  window.navegarQuestao   = navegarQuestao;
+}); // fim DOMContentLoaded
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+/* ============================================================
+   REFINEMENTS.CSS — Animacoes, micro-interacoes e polimentos
+   ============================================================ */
+
+/* ---- Animacao de entrada de pagina ---- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.04); }
+}
+
+.main-content > * {
+  animation: fadeInUp .35s ease both;
+}
+
+.main-content > *:nth-child(2) { animation-delay: .05s; }
+.main-content > *:nth-child(3) { animation-delay: .10s; }
+.main-content > *:nth-child(4) { animation-delay: .15s; }
+
+.auth-form-box {
+  animation: fadeInUp .4s ease both;
+}
+
+.plan-card {
+  animation: fadeInUp .35s ease both;
+}
+.plan-card:nth-child(2) { animation-delay: .1s; }
+
+/* ---- Efeito hover nos cards de plano ---- */
+.plan-card {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.plan-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ---- Efeito de foco nos inputs ---- */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  animation: none;
+}
+
+/* ---- Botao com loading ---- */
+.btn.loading {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+.btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Transicao suave do resultado de redacao ---- */
+.essay-result {
+  animation: fadeInUp .4s ease both;
+}
+
+/* ---- Highlight da questao ao responder ---- */
+.quiz-card {
+  transition: box-shadow .2s ease;
+}
+
+/* ---- Topbar shadow ao rolar ---- */
+.topbar.scrolled {
+  box-shadow: 0 2px 12px rgba(26,58,107,.15);
+}
+
+/* ---- Sidebar item hover com indicador ---- */
+.sidebar-nav-item a {
+  position: relative;
+}
+.sidebar-nav-item a.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 60%;
+  background: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+/* ---- Stat card hover ---- */
+.stat-card {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---- Activity item hover ---- */
+.activity-item {
+  transition: background .15s ease, border-color .15s ease;
+}
+.activity-item:hover {
+  background: #f0f4fd;
+  border-color: var(--color-primary-light);
+}
+
+/* ---- Barra de progresso animada ---- */
+.bar-fill {
+  animation: growBar .8s ease both;
+}
+@keyframes growBar {
+  from { width: 0 !important; }
+}
+
+/* ---- Badge pulsante no plano premium ---- */
+.plan-card-badge {
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+/* ---- Feedback de questao ---- */
+.quiz-feedback {
+  animation: fadeInUp .3s ease both;
+}
+
+/* ---- Scrollbar mais suave ---- */
+html { scroll-behavior: smooth; }
+
+/* ---- Selecao de texto ---- */
+::selection {
+  background: rgba(42,82,152,.2);
+  color: var(--color-primary);
+}
+
+/* ---- Focus outline acessivel ---- */
+:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+/* ---- Print: ocultar sidebar e topbar ---- */
+@media print {
+  .topbar, .sidebar, .quiz-actions, .quiz-filter-bar,
+  .essay-toolbar, .sidebar-upgrade, #btnCorrigir { display: none !important; }
+  .app-wrapper { grid-template-columns: 1fr; }
+  .main-content { padding: 0; }
+}
+
+/* ---- Ajustes finos de responsividade ---- */
+@media (max-width: 600px) {
+  .topbar-logo .logo-text { display: none; }
+  .topbar-user .user-info  { display: none; }
+  .plans-header h1 { font-size: 1.5rem; }
+  .plan-price { font-size: 1.8rem; }
+  .essay-competencias { grid-template-columns: repeat(3, 1fr); }
+  .quiz-meta-bar { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 380px) {
+  .essay-competencias { grid-template-columns: repeat(2, 1fr); }
+  .auth-form-panel { padding: 1.5rem 1rem; }
+}

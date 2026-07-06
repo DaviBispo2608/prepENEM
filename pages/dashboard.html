@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ENEM Prep</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/modules.css" />
+  <link rel="stylesheet" href="../css/refinements.css" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ===== Topbar ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="questoes.html" class="topbar-logo">
+        <div class="logo-mark">EP</div>
+        <span class="logo-text">ENEM Prep</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <span class="user-name" id="userName">Carregando...</span>
+          <span class="user-plan" id="userPlan">—</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
+    </div>
+  </header>
+
+  <!-- ===== Sidebar ===== -->
+  <nav class="sidebar" id="sidebar">
+    <span class="sidebar-section-label">Menu principal</span>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="questoes.html" data-page="questoes">
+          <span class="nav-icon"></span> Questoes
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="redacao.html" data-page="redacao">
+          <span class="nav-icon"></span> Redacao
+        </a>
+      </li>
+      <li class="sidebar-nav-item" data-requires="premium">
+        <a href="dashboard.html" data-page="dashboard">
+          <span class="nav-icon"></span> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <hr class="sidebar-divider" />
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="planos.html" data-page="planos">
+          <span class="nav-icon"></span> Planos
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-upgrade" id="sidebarUpgrade">
+      <h4>Desbloqueie tudo</h4>
+      <p>Questoes ilimitadas, dashboard e correcoes sem limite.</p>
+      <a href="planos.html" class="btn">Ver planos</a>
+    </div>
+  </nav>
+
+  <!-- ===== Conteúdo principal ===== -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Dashboard de Desempenho</h1>
+      <p>Acompanhe sua evolucao e identifique pontos de melhora.</p>
+    </div>
+
+    <!-- Bloqueio para plano Free -->
+    <div id="lockScreen" style="display:none">
+      <div class="card text-center" style="max-width:520px; margin:3rem auto; padding:2.5rem">
+        <div style="font-size:3rem; margin-bottom:1rem; color:var(--color-text-light)">LOCKED</div>
+        <h2 style="margin-bottom:.5rem">Recurso exclusivo Premium</h2>
+        <p class="text-muted mb-3">
+          O dashboard de desempenho e exclusivo para assinantes do plano Premium.
+          Acompanhe seu progresso, identifique areas de melhora e visualize seu historico completo.
+        </p>
+        <div class="alert alert-info mb-3">
+          Com o plano Premium voce tem acesso a estatisticas detalhadas por area, historico de atividades e muito mais.
+        </div>
+        <a href="planos.html" class="btn btn-primary btn-lg">Assinar plano Premium</a>
+        <p class="text-muted text-small mt-2">
+          Ou <a href="questoes.html">continuar com o plano Free</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Dashboard (visivel apenas para Premium) -->
+    <div id="dashboardContent" style="display:none">
+
+      <!-- Cards de estatísticas -->
+      <div class="dashboard-grid" id="statsGrid">
+        <!-- preenchido via JS -->
+      </div>
+
+      <!-- Linha 1: Desempenho por área + Redações -->
+      <div class="dashboard-row">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Desempenho por area</span>
+          </div>
+          <div class="bar-chart" id="areaChart">
+            <!-- preenchido via JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Resumo de redacoes</span>
+          </div>
+          <div id="redacaoResumo">
+            <!-- preenchido via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Linha 2: Histórico de atividades -->
+      <div class="dashboard-row full">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Historico de atividades recentes</span>
+            <span class="text-muted text-small">Ultimas 20 atividades</span>
+          </div>
+          <div class="activity-list" id="activityList">
+            <!-- preenchido via JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const { Auth, Stats, UI, LIMITS, PLAN_PREMIUM } = window.ENEM;
+  Auth.requireAuth();
+  UI.renderUserInfo();
+  UI.setActiveNav('dashboard');
+
+  const user = Auth.getCurrentUser();
+
+  if (user.plano !== PLAN_PREMIUM) {
+    document.getElementById('lockScreen').style.display      = '';
+    document.getElementById('dashboardContent').style.display = 'none';
+  } else {
+    document.getElementById('lockScreen').style.display      = 'none';
+    document.getElementById('dashboardContent').style.display = '';
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    const s = Stats.get();
+    const taxaAcerto = s.totalQuestoes > 0
+      ? Math.round((s.totalAcertos / s.totalQuestoes) * 100)
+      : 0;
+
+    /* ---- Cards de stats ---- */
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card accent-card">
+        <div class="stat-label">Total de questoes</div>
+        <div class="stat-value">${s.totalQuestoes}</div>
+        <div class="stat-sub">respondidas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Taxa de acerto</div>
+        <div class="stat-value">${taxaAcerto}%</div>
+        <div class="stat-sub">${s.totalAcertos} acertos de ${s.totalQuestoes}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Redacoes corrigidas</div>
+        <div class="stat-value">${s.totalRedacoes}</div>
+        <div class="stat-sub">total de correcoes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Media em redacao</div>
+        <div class="stat-value">${s.mediaRedacao || '—'}</div>
+        <div class="stat-sub">pontos (max. 1000)</div>
+      </div>
+    `;
+
+    /* ---- Gráfico por área ---- */
+    const areas = [
+      { key: 'Linguagens', label: 'Linguagens e Codigos' },
+      { key: 'Matematica', label: 'Matematica' },
+      { key: 'Ciencias',   label: 'Ciencias da Natureza' },
+      { key: 'Humanas',    label: 'Ciencias Humanas' },
+    ];
+
+    const cores = ['', 'green', 'orange', ''];
+
+    document.getElementById('areaChart').innerHTML = areas.map((a, i) => {
+      const dados  = s.porArea[a.key] || { total: 0, acertos: 0 };
+      const pct    = dados.total > 0 ? Math.round((dados.acertos / dados.total) * 100) : 0;
+      const cor    = pct >= 70 ? 'green' : pct >= 50 ? 'orange' : pct > 0 ? 'red' : '';
+      return `
+        <div class="bar-item">
+          <div class="bar-item-header">
+            <span>${a.label}</span>
+            <span class="bar-pct">${pct}% (${dados.acertos}/${dados.total})</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${cor}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    /* ---- Resumo de redações ---- */
+    const redEl = document.getElementById('redacaoResumo');
+    if (s.totalRedacoes === 0) {
+      redEl.innerHTML = `
+        <div class="alert alert-info">
+          Voce ainda nao corrigiu nenhuma redacao. Va para o modulo de Redacao para comecar.
+        </div>
+        <a href="redacao.html" class="btn btn-outline btn-sm">Ir para Redacao</a>`;
+    } else {
+      const nivel = s.mediaRedacao >= 800 ? 'Excelente'
+                  : s.mediaRedacao >= 600 ? 'Bom'
+                  : s.mediaRedacao >= 400 ? 'Regular'
+                  : 'Em desenvolvimento';
+      const cor   = s.mediaRedacao >= 800 ? 'var(--color-success)'
+                  : s.mediaRedacao >= 600 ? 'var(--color-primary)'
+                  : s.mediaRedacao >= 400 ? 'var(--color-warning)'
+                  : 'var(--color-danger)';
+      redEl.innerHTML = `
+        <div style="text-align:center; padding:1rem 0">
+          <div style="font-size:3rem; font-weight:800; color:${cor}; line-height:1">${s.mediaRedacao}</div>
+          <div style="font-size:.85rem; color:var(--color-text-muted); margin-bottom:1rem">Media de pontos (max. 1000)</div>
+          <span class="badge" style="background:${cor}20; color:${cor}; font-size:.85rem; padding:.3rem .9rem">${nivel}</span>
+        </div>
+        <hr class="divider">
+        <div style="display:flex; justify-content:space-between; font-size:.88rem">
+          <span class="text-muted">Total de correcoes:</span>
+          <strong>${s.totalRedacoes}</strong>
+        </div>
+        <div style="margin-top:.5rem">
+          <a href="redacao.html" class="btn btn-outline btn-sm btn-block">Nova redacao</a>
+        </div>`;
+    }
+
+    /* ---- Histórico de atividades ---- */
+    const actEl = document.getElementById('activityList');
+    if (!s.historico || s.historico.length === 0) {
+      actEl.innerHTML = `
+        <div class="alert alert-info">
+          Nenhuma atividade registrada ainda. Responda questoes ou corrija uma redacao para comecar.
+        </div>`;
+    } else {
+      actEl.innerHTML = s.historico.map(h => {
+        if (h.tipo === 'questao') {
+          const cor  = h.acertou ? 'green' : 'red';
+          const txt  = h.acertou
+            ? `Questao de <strong>${h.area}</strong> respondida corretamente.`
+            : `Questao de <strong>${h.area}</strong> respondida incorretamente.`;
+          return `
+            <div class="activity-item">
+              <div class="activity-dot ${cor}"></div>
+              <div>
+                <div class="activity-text">${txt}</div>
+                <div class="activity-time">${h.data}</div>
+              </div>
+            </div>`;
+        } else {
+          const cor = h.nota >= 700 ? 'green' : h.nota >= 500 ? 'orange' : '';
+          return `
+            <div class="activity-item">
+              <div class="activity-dot ${cor}"></div>
+              <div>
+                <div class="activity-text">Redacao corrigida com nota <strong>${h.nota}</strong> pontos.</div>
+                <div class="activity-time">${h.data}</div>
+              </div>
+            </div>`;
+        }
+      }).join('');
+    }
+  }
+}); // fim DOMContentLoaded
+</script>
+</body>
+</html>

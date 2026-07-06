@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redacao — ENEM Prep</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/modules.css" />
+  <link rel="stylesheet" href="../css/refinements.css" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ===== Topbar ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="questoes.html" class="topbar-logo">
+        <div class="logo-mark">EP</div>
+        <span class="logo-text">ENEM Prep</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <span class="user-name" id="userName">Carregando...</span>
+          <span class="user-plan" id="userPlan">—</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
+    </div>
+  </header>
+
+  <!-- ===== Sidebar ===== -->
+  <nav class="sidebar" id="sidebar">
+    <span class="sidebar-section-label">Menu principal</span>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="questoes.html" data-page="questoes">
+          <span class="nav-icon"></span> Questoes
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="redacao.html" data-page="redacao">
+          <span class="nav-icon"></span> Redacao
+        </a>
+      </li>
+      <li class="sidebar-nav-item" data-requires="premium">
+        <a href="dashboard.html" data-page="dashboard">
+          <span class="nav-icon"></span> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <hr class="sidebar-divider" />
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="planos.html" data-page="planos">
+          <span class="nav-icon"></span> Planos
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-upgrade" id="sidebarUpgrade">
+      <h4>Desbloqueie tudo</h4>
+      <p>Questoes ilimitadas, dashboard e correcoes sem limite.</p>
+      <a href="planos.html" class="btn">Ver planos</a>
+    </div>
+  </nav>
+
+  <!-- ===== Conteúdo principal ===== -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Corretor de Redacao</h1>
+      <p>Escreva sua redacao e receba uma avaliacao baseada nas 5 competencias do ENEM.</p>
+    </div>
+
+    <div class="essay-container">
+
+      <!-- Info de limite -->
+      <div class="essay-limit-info" id="limitInfo">
+        <span class="limit-text">Correcoes utilizadas esta semana: <strong class="limit-count" id="limitCount">0</strong></span>
+        <span class="limit-text" id="limitRestante"></span>
+      </div>
+
+      <!-- Seleção de tema -->
+      <div class="card mb-2">
+        <div class="card-header">
+          <span class="card-title">Tema da redacao</span>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="selectTema">Selecione um tema proposto</label>
+          <select id="selectTema" onchange="atualizarTema()">
+            <option value="">-- Escolha um tema --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Card do tema -->
+      <div class="essay-theme-card" id="themeCard" style="display:none">
+        <div class="essay-theme-label">Tema da redacao</div>
+        <div class="essay-theme-title" id="themeTitle"></div>
+        <div class="essay-theme-desc" id="themeDesc"></div>
+      </div>
+
+      <!-- Editor -->
+      <div class="essay-editor-wrap">
+        <div class="essay-toolbar">
+          <button class="essay-toolbar-btn" onclick="formatarTexto('bold')" title="Negrito"><strong>N</strong></button>
+          <button class="essay-toolbar-btn" onclick="formatarTexto('italic')" title="Italico"><em>I</em></button>
+          <button class="essay-toolbar-btn" onclick="formatarTexto('underline')" title="Sublinhado"><u>S</u></button>
+          <button class="essay-toolbar-btn" onclick="limparEditor()" title="Limpar texto">Limpar</button>
+        </div>
+        <div
+          class="essay-textarea"
+          id="essayEditor"
+          contenteditable="true"
+          data-placeholder="Escreva sua redacao aqui. Minimo de 7 linhas para uma avaliacao completa..."
+          oninput="atualizarContador()"
+        ></div>
+        <div class="essay-char-count">
+          Palavras: <span id="wordCount">0</span> &nbsp;|&nbsp; Caracteres: <span id="charCount">0</span>
+        </div>
+      </div>
+
+      <!-- Botão de corrigir -->
+      <div class="flex" style="justify-content:flex-end; gap:.75rem; margin-bottom:1.5rem">
+        <button class="btn btn-ghost" onclick="limparEditor()">Limpar</button>
+        <button class="btn btn-primary btn-lg" id="btnCorrigir" onclick="corrigirRedacao()">Corrigir redacao</button>
+      </div>
+
+      <!-- Resultado -->
+      <div class="essay-result" id="essayResult">
+        <div class="essay-result-header">
+          <div>
+            <h3 style="color:var(--color-primary); margin-bottom:.25rem">Resultado da Correcao</h3>
+            <p class="text-muted text-small" id="resultTema"></p>
+          </div>
+          <div class="essay-score-total">
+            <span class="score-num" id="scoreFinal">0</span>
+            <span class="score-label">de 1000</span>
+          </div>
+        </div>
+
+        <div class="essay-competencias" id="competenciasGrid"></div>
+
+        <h4 style="margin-bottom:.75rem; color:var(--color-primary)">Comentarios do corretor</h4>
+        <div class="essay-feedback-text" id="feedbackText"></div>
+
+        <div class="mt-3 flex" style="justify-content:flex-end">
+          <button class="btn btn-outline" onclick="novaRedacao()">Escrever nova redacao</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal: limite semanal atingido -->
+<div class="modal-overlay" id="modalLimiteRedacao">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title">Limite semanal atingido</h3>
+      <button class="modal-close" data-modal-close>&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p>Voce atingiu o limite de <strong>1 correcao por semana</strong> do plano Free.</p>
+      <p>Assine o plano Premium para corrigir redacoes sem limite.</p>
+      <div class="alert alert-warning mt-2">
+        Seu limite sera renovado na proxima segunda-feira.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>Fechar</button>
+      <a href="planos.html" class="btn btn-primary">Ver plano Premium</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const { Auth, Limites, Stats, UI, TEMAS_REDACAO, LIMITS, PLAN_FREE } = window.ENEM;
+  Auth.requireAuth();
+  UI.renderUserInfo();
+  UI.setActiveNav('redacao');
+
+  const user = Auth.getCurrentUser();
+
+  /* ---- Popular select de temas ---- */
+  const selectTema = document.getElementById('selectTema');
+  TEMAS_REDACAO.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.id; opt.textContent = t.titulo;
+    selectTema.appendChild(opt);
+  });
+
+  /* ---- Atualizar card de tema ---- */
+  function atualizarTema() {
+    const id    = parseInt(selectTema.value);
+    const tema  = TEMAS_REDACAO.find(t => t.id === id);
+    const card  = document.getElementById('themeCard');
+    if (!tema) { card.style.display = 'none'; return; }
+    document.getElementById('themeTitle').textContent = tema.titulo;
+    document.getElementById('themeDesc').textContent  = tema.descricao;
+    card.style.display = '';
+  }
+
+  /* ---- Atualizar info de limite ---- */
+  function atualizarLimiteInfo() {
+    const plano   = user.plano;
+    const limite  = LIMITS[plano].correcoesPorSemana;
+    const usadas  = Limites.getCorrecoes();
+    const countEl = document.getElementById('limitCount');
+    const restEl  = document.getElementById('limitRestante');
+    countEl.textContent = usadas;
+    if (limite === Infinity) {
+      restEl.textContent = 'Correcoes ilimitadas (Premium)';
+      restEl.style.color = 'var(--color-success)';
+    } else {
+      const rest = Math.max(0, limite - usadas);
+      restEl.textContent = `Restam ${rest} correcao(oes) esta semana`;
+      restEl.style.color = rest === 0 ? 'var(--color-danger)' : 'var(--color-text-muted)';
+    }
+  }
+  atualizarLimiteInfo();
+
+  /* ---- Contador de palavras/caracteres ---- */
+  function atualizarContador() {
+    const texto = document.getElementById('essayEditor').innerText.trim();
+    const palavras = texto ? texto.split(/\s+/).length : 0;
+    document.getElementById('wordCount').textContent = palavras;
+    document.getElementById('charCount').textContent = texto.length;
+  }
+
+  /* ---- Formatação de texto ---- */
+  function formatarTexto(cmd) {
+    document.execCommand(cmd, false, null);
+    document.getElementById('essayEditor').focus();
+  }
+
+  /* ---- Limpar editor ---- */
+  function limparEditor() {
+    document.getElementById('essayEditor').innerHTML = '';
+    document.getElementById('essayResult').classList.remove('visible');
+    atualizarContador();
+  }
+
+  /* ---- Nova redação ---- */
+  function novaRedacao() {
+    limparEditor();
+    selectTema.value = '';
+    atualizarTema();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---- Algoritmo de correção simulada ---- */
+  function gerarNota(texto, temaId) {
+    const palavras = texto.trim().split(/\s+/).length;
+    const tema     = TEMAS_REDACAO.find(t => t.id === temaId);
+
+    /* Base por quantidade de palavras */
+    let base = 0;
+    if (palavras >= 400) base = 200;
+    else if (palavras >= 250) base = 160;
+    else if (palavras >= 150) base = 120;
+    else if (palavras >= 80)  base = 80;
+    else base = 40;
+
+    /* Variacao aleatoria controlada para simular avaliacao */
+    const seed = texto.length + (temaId || 1);
+    const rand = (min, max) => {
+      const x = Math.sin(seed * (min + max)) * 10000;
+      return Math.floor((x - Math.floor(x)) * (max - min + 1)) + min;
+    };
+
+    const comp1 = Math.min(200, base + rand(-20, 20));
+    const comp2 = Math.min(200, base + rand(-30, 30));
+    const comp3 = Math.min(200, base + rand(-25, 25));
+    const comp4 = Math.min(200, base + rand(-20, 20));
+    const comp5 = Math.min(200, base + rand(-40, 10));
+
+    /* Arredondar para multiplos de 40 (escala ENEM) */
+    const arred = n => Math.round(n / 40) * 40;
+
+    return {
+      comp1: arred(Math.max(40, comp1)),
+      comp2: arred(Math.max(40, comp2)),
+      comp3: arred(Math.max(40, comp3)),
+      comp4: arred(Math.max(40, comp4)),
+      comp5: arred(Math.max(0,  comp5)),
+      palavras,
+    };
+  }
+
+  function gerarFeedback(notas, palavras) {
+    const total = notas.comp1 + notas.comp2 + notas.comp3 + notas.comp4 + notas.comp5;
+    const msgs  = [];
+
+    if (palavras < 100) {
+      msgs.push('O texto esta muito curto. Uma redacao do ENEM deve ter entre 7 e 30 linhas, com no minimo 150 palavras para ser avaliada adequadamente.');
+    } else if (palavras < 250) {
+      msgs.push('O texto apresenta extensao abaixo do ideal. Procure desenvolver melhor seus argumentos para atingir ao menos 400 palavras.');
+    } else {
+      msgs.push('A extensao do texto e adequada para uma redacao do ENEM.');
+    }
+
+    if (notas.comp1 >= 160) msgs.push('Competencia 1: Voce demonstrou bom dominio da norma culta da lingua portuguesa.');
+    else msgs.push('Competencia 1: Ha espaco para melhorar o dominio da norma culta. Atente-se a ortografia, acentuacao e concordancia.');
+
+    if (notas.comp2 >= 160) msgs.push('Competencia 2: O tema foi abordado de forma pertinente e o repertorio sociocultural e adequado.');
+    else msgs.push('Competencia 2: Busque aprofundar a relacao entre seu texto e o tema proposto, utilizando repertorio sociocultural diversificado.');
+
+    if (notas.comp3 >= 160) msgs.push('Competencia 3: A selecao e organizacao das informacoes demonstram boa capacidade argumentativa.');
+    else msgs.push('Competencia 3: Trabalhe a organizacao dos argumentos para que a progressao tematica seja mais clara e coesa.');
+
+    if (notas.comp4 >= 160) msgs.push('Competencia 4: Os mecanismos linguisticos de coesao foram bem empregados.');
+    else msgs.push('Competencia 4: Utilize mais conectivos e operadores argumentativos para melhorar a coesao textual.');
+
+    if (notas.comp5 >= 120) msgs.push('Competencia 5: A proposta de intervencao e pertinente e apresenta os elementos necessarios.');
+    else if (notas.comp5 >= 40) msgs.push('Competencia 5: A proposta de intervencao precisa ser mais detalhada, indicando agente, acao, modo/meio, efeito e detalhamento.');
+    else msgs.push('Competencia 5: Nao foi identificada uma proposta de intervencao clara. Este e um criterio fundamental no ENEM.');
+
+    if (total >= 800) msgs.push('Parabens! Sua redacao atingiu uma nota excelente. Continue praticando para manter esse nivel.');
+    else if (total >= 600) msgs.push('Boa redacao! Com alguns ajustes pontuais voce pode atingir uma nota ainda mais alta.');
+    else msgs.push('Ha bastante espaco para melhora. Pratique a escrita regularmente e revise os criterios de avaliacao do ENEM.');
+
+    return msgs.join(' ');
+  }
+
+  /* ---- Corrigir redação ---- */
+  function corrigirRedacao() {
+    if (!Limites.podeCorrigirRedacao()) {
+      UI.showModal('modalLimiteRedacao');
+      return;
+    }
+
+    const temaId = parseInt(selectTema.value);
+    if (!temaId) {
+      alert('Selecione um tema antes de corrigir.');
+      return;
+    }
+
+    const texto = document.getElementById('essayEditor').innerText.trim();
+    if (texto.length < 50) {
+      alert('Escreva pelo menos algumas linhas antes de solicitar a correcao.');
+      return;
+    }
+
+    const btn = document.getElementById('btnCorrigir');
+    btn.disabled = true;
+    btn.textContent = 'Corrigindo...';
+
+    /* Simular tempo de processamento */
+    setTimeout(() => {
+      const notas = gerarNota(texto, temaId);
+      const total = notas.comp1 + notas.comp2 + notas.comp3 + notas.comp4 + notas.comp5;
+
+      Limites.addCorrecao();
+      Stats.registrarRedacao(total);
+      atualizarLimiteInfo();
+
+      /* Exibir resultado */
+      document.getElementById('scoreFinal').textContent = total;
+      const tema = TEMAS_REDACAO.find(t => t.id === temaId);
+      document.getElementById('resultTema').textContent = 'Tema: ' + (tema ? tema.titulo : '');
+
+      const competencias = [
+        { label: 'Competencia I',   score: notas.comp1 },
+        { label: 'Competencia II',  score: notas.comp2 },
+        { label: 'Competencia III', score: notas.comp3 },
+        { label: 'Competencia IV',  score: notas.comp4 },
+        { label: 'Competencia V',   score: notas.comp5 },
+      ];
+
+      document.getElementById('competenciasGrid').innerHTML = competencias.map(c => `
+        <div class="competencia-item">
+          <div class="comp-label">${c.label}</div>
+          <div class="comp-score">${c.score}</div>
+          <div class="comp-max">de 200</div>
+        </div>
+      `).join('');
+
+      document.getElementById('feedbackText').textContent = gerarFeedback(notas, notas.palavras);
+
+      const result = document.getElementById('essayResult');
+      result.classList.add('visible');
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      btn.disabled = false;
+      btn.textContent = 'Corrigir redacao';
+    }, 1400);
+  }
+
+  /* ---- Placeholder no contenteditable ---- */
+  const editor = document.getElementById('essayEditor');
+  editor.addEventListener('focus', () => editor.classList.add('focused'));
+  editor.addEventListener('blur',  () => editor.classList.remove('focused'));
+
+  /* Expor funções para uso nos atributos onclick do HTML */
+  window.atualizarTema    = atualizarTema;
+  window.atualizarContador = atualizarContador;
+  window.formatarTexto    = formatarTexto;
+  window.limparEditor     = limparEditor;
+  window.novaRedacao      = novaRedacao;
+  window.corrigirRedacao  = corrigirRedacao;
+}); // fim DOMContentLoaded
+</script>
+
+<style>
+  .essay-textarea[contenteditable]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--color-text-light);
+    pointer-events: none;
+  }
+</style>
+
+</body>
+</html>
